@@ -1,0 +1,75 @@
+
+.owner-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #faf6ed;
+  font-family: Arial, sans-serif;
+}
+
+.owner-login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.owner-login-card h1 {
+  color: #85552b;
+  text-align: center;
+  font-size: 24px;
+}
+
+.owner-login-card h2 {
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.owner-login-card p {
+  text-align: center;
+  color: #666;
+}
+
+.owner-login-card label {
+  font-weight: 600;
+}
+
+.owner-login-card input {
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.owner-login-card button {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #85552b;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.owner-login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.owner-login-card a {
+  text-align: center;
+  color: #85552b;
+  margin-top: 8px;
+}
+
+.owner-login-error {
+  color: #c62828 !important;
+  font-size: 14px;
+}
