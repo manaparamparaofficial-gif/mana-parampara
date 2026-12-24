@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
+import Cart from "./Cart.jsx";
 import "./App.css";
 
 const categories = ["Snacks", "Sweets", "Spices", "Pickles", "Groceries"];
@@ -27,6 +28,8 @@ function App() {
   const [cart, setCart] = useState([]);
   const [selectedSizes, setSelectedSizes] = useState({});
   const [message, setMessage] = useState("");
+
+  const [view, setView] = useState("shop");
 
   const [deliveryForm, setDeliveryForm] = useState(emptyDeliveryForm);
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -150,6 +153,22 @@ function App() {
     );
   }
 
+  // UPDATE CART QUANTITY
+  function updateQuantity(cartId, quantity) {
+    if (quantity < 1) {
+      removeFromCart(cartId);
+      return;
+    }
+
+    setCart((current) =>
+      current.map((item) =>
+        item.cartId === cartId
+          ? { ...item, quantity }
+          : item
+      )
+    );
+  }
+
   // UPDATE DELIVERY FORM
   function updateDeliveryForm(field, value) {
     setDeliveryForm((current) => ({
@@ -210,6 +229,7 @@ function App() {
 
       setCart([]);
       setDeliveryForm({ ...emptyDeliveryForm });
+      setView("shop");
 
       setOrderMessage(
         "Your order has been submitted successfully! Our team will contact you about delivery and payment."
@@ -229,315 +249,366 @@ function App() {
   return (
     <div className="website">
       <header className="site-header">
-        <a href="#home" className="brand">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => setView("shop")}
+          style={{
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            textAlign: "left",
+          }}
+        >
           <span className="brand-name">MANA PARAMPARA</span>
           <span className="brand-telugu">మన పరంపర</span>
           <span className="brand-tagline">
             Taste of Our Traditions
           </span>
-        </a>
+        </button>
 
         <div className="header-heritage-title">
           <span>✦</span> THE TASTE OF TRADITION <span>✦</span>
         </div>
 
         <div className="header-actions">
-          <a href="#cart" className="cart-button">
+          <button
+            type="button"
+            className="cart-button"
+            onClick={() => setView("cart")}
+          >
             🛒 Cart ({cartCount})
-          </a>
+          </button>
         </div>
       </header>
 
       <main>
-        {/* HERO SECTION */}
-        <section className="hero" id="home">
-          <div className="hero-icons">
-            <a href="#home" className="hero-icon-item">
-              <span className="mini-product-icon honey-icon">🍯</span>
-              <span>HOME</span>
-            </a>
+        {view === "shop" && (
+          <>
+            {/* HERO SECTION */}
+            <section className="hero" id="home">
+              <div className="hero-icons">
+                <a href="#home" className="hero-icon-item">
+                  <span className="mini-product-icon honey-icon">🍯</span>
+                  <span>HOME</span>
+                </a>
 
-            <a href="#story" className="hero-icon-item">
-              <span className="mini-product-icon pickle-icon">🥭</span>
-              <span>OUR STORY</span>
-            </a>
+                <a href="#story" className="hero-icon-item">
+                  <span className="mini-product-icon pickle-icon">🥭</span>
+                  <span>OUR STORY</span>
+                </a>
 
-            <a href="#products" className="hero-icon-item">
-              <span className="mini-product-icon snack-icon">🥨</span>
-              <span>SHOP</span>
-            </a>
+                <a href="#products" className="hero-icon-item">
+                  <span className="mini-product-icon snack-icon">🥨</span>
+                  <span>SHOP</span>
+                </a>
 
-            <a href="#contact" className="hero-icon-item">
-              <span className="mini-product-icon spice-icon">🫙</span>
-              <span>CONTACT</span>
-            </a>
-          </div>
-
-          <div className="hero-content">
-            <span className="eyebrow">
-              ✦ A TASTE OF OUR TRADITION ✦
-            </span>
-
-            <h1>
-              The Taste of <span>Tradition</span>
-            </h1>
-
-            <p className="hero-telugu">
-              అమ్మమ్మ చేతి రుచి… మన ఇంటి పాత జ్ఞాపకం…
-            </p>
-
-            <p className="hero-description">
-              Traditional Andhra snacks, sweets, pickles and natural
-              honey, bringing the flavours of our heritage to your home.
-            </p>
-
-            <div className="hero-buttons">
-              <a href="#products" className="primary-button">
-                Explore Our Store →
-              </a>
-
-              <a href="#story" className="secondary-button">
-                Our Heritage
-              </a>
-            </div>
-
-            <div className="hero-note">
-              ✦ Traditional flavours. Timeless memories.
-            </div>
-          </div>
-        </section>
-
-        {/* HERITAGE STRIP */}
-        <section className="heritage-strip">
-          <div>✦ Authentic Andhra Flavours</div>
-          <span>•</span>
-          <div>✦ Inspired by Generations</div>
-          <span>•</span>
-          <div>✦ Made with Tradition</div>
-        </section>
-
-        {/* OUR STORY */}
-        <section className="story-section" id="story">
-          <div className="section-heading">
-            <span className="eyebrow">OUR ROOTS, OUR FLAVOURS</span>
-
-            <h2>
-              More Than Food, It's <span>Our Heritage</span>
-            </h2>
-
-            <p>
-              Every flavour has a story. Every recipe carries a memory.
-              We bring traditional Andhra tastes closer to your home.
-            </p>
-          </div>
-
-          <div className="tradition-grid">
-            <article className="tradition-card">
-              <div className="tradition-art snack-art">
-                <span>🥨</span>
+                <a href="#contact" className="hero-icon-item">
+                  <span className="mini-product-icon spice-icon">🫙</span>
+                  <span>CONTACT</span>
+                </a>
               </div>
 
-              <span>01 / CRUNCHY TRADITIONS</span>
-              <h3>Andhra Snacks</h3>
-              <p>Little bites filled with big childhood memories.</p>
-            </article>
+              <div className="hero-content">
+                <span className="eyebrow">
+                  ✦ A TASTE OF OUR TRADITION ✦
+                </span>
 
-            <article className="tradition-card">
-              <div className="tradition-art pickle-art">
-                <span>🥭</span>
+                <h1>
+                  The Taste of <span>Tradition</span>
+                </h1>
+
+                <p className="hero-telugu">
+                  అమ్మమ్మ చేతి రుచి… మన ఇంటి పాత జ్ఞాపకం…
+                </p>
+
+                <p className="hero-description">
+                  Traditional Andhra snacks, sweets, pickles and natural
+                  honey, bringing the flavours of our heritage to your home.
+                </p>
+
+                <div className="hero-buttons">
+                  <a href="#products" className="primary-button">
+                    Explore Our Store →
+                  </a>
+
+                  <a href="#story" className="secondary-button">
+                    Our Heritage
+                  </a>
+                </div>
+
+                <div className="hero-note">
+                  ✦ Traditional flavours. Timeless memories.
+                </div>
+              </div>
+            </section>
+
+            {/* HERITAGE STRIP */}
+            <section className="heritage-strip">
+              <div>✦ Authentic Andhra Flavours</div>
+              <span>•</span>
+              <div>✦ Inspired by Generations</div>
+              <span>•</span>
+              <div>✦ Made with Tradition</div>
+            </section>
+
+            {/* OUR STORY */}
+            <section className="story-section" id="story">
+              <div className="section-heading">
+                <span className="eyebrow">OUR ROOTS, OUR FLAVOURS</span>
+
+                <h2>
+                  More Than Food, It's <span>Our Heritage</span>
+                </h2>
+
+                <p>
+                  Every flavour has a story. Every recipe carries a memory.
+                  We bring traditional Andhra tastes closer to your home.
+                </p>
               </div>
 
-              <span>02 / HOMEMADE GOODNESS</span>
-              <h3>Traditional Pickles</h3>
-              <p>
-                The bold and unforgettable taste of Andhra avakaya.
-              </p>
-            </article>
+              <div className="tradition-grid">
+                <article className="tradition-card">
+                  <div className="tradition-art snack-art">
+                    <span>🥨</span>
+                  </div>
 
-            <article className="tradition-card">
-              <div className="tradition-art sweets-art">
-                <span>🍘</span>
+                  <span>01 / CRUNCHY TRADITIONS</span>
+                  <h3>Andhra Snacks</h3>
+                  <p>Little bites filled with big childhood memories.</p>
+                </article>
+
+                <article className="tradition-card">
+                  <div className="tradition-art pickle-art">
+                    <span>🥭</span>
+                  </div>
+
+                  <span>02 / HOMEMADE GOODNESS</span>
+                  <h3>Traditional Pickles</h3>
+                  <p>
+                    The bold and unforgettable taste of Andhra avakaya.
+                  </p>
+                </article>
+
+                <article className="tradition-card">
+                  <div className="tradition-art sweets-art">
+                    <span>🍘</span>
+                  </div>
+
+                  <span>03 / SWEET MEMORIES</span>
+                  <h3>Andhra Sweets</h3>
+                  <p>
+                    Traditional treats made for celebrations and family.
+                  </p>
+                </article>
+              </div>
+            </section>
+
+            {/* SHOP */}
+            <section className="shop-section" id="products">
+              <div className="section-heading">
+                <span className="eyebrow">
+                  FROM OUR TRADITIONAL KITCHEN
+                </span>
+
+                <h2>
+                  Explore Our <span>Collection</span>
+                </h2>
+
+                <p>
+                  Find your favourite tastes from the heart of Andhra.
+                </p>
               </div>
 
-              <span>03 / SWEET MEMORIES</span>
-              <h3>Andhra Sweets</h3>
-              <p>
-                Traditional treats made for celebrations and family.
-              </p>
-            </article>
-          </div>
-        </section>
+              {message && (
+                <p className="cart-message" role="status">
+                  {message}
+                </p>
+              )}
 
-        {/* SHOP */}
-        <section className="shop-section" id="products">
-          <div className="section-heading">
-            <span className="eyebrow">
-              FROM OUR TRADITIONAL KITCHEN
-            </span>
+              <div className="shop-controls">
+                <div className="category-list">
+                  {["All", ...categories].map((category) => (
+                    <button
+                      key={category}
+                      className={
+                        selectedCategory === category
+                          ? "category-button active"
+                          : "category-button"
+                      }
+                      onClick={() => setSelectedCategory(category)}
+                    >
+                      {category}
+                    </button>
+                  ))}
+                </div>
 
-            <h2>
-              Explore Our <span>Collection</span>
-            </h2>
-
-            <p>
-              Find your favourite tastes from the heart of Andhra.
-            </p>
-          </div>
-
-          <div className="shop-controls">
-            <div className="category-list">
-              {["All", ...categories].map((category) => (
-                <button
-                  key={category}
-                  className={
-                    selectedCategory === category
-                      ? "category-button active"
-                      : "category-button"
-                  }
-                  onClick={() => setSelectedCategory(category)}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
-
-            <input
-              className="search-input"
-              type="search"
-              placeholder="Search our products..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <div className="product-grid">
-            {loading ? (
-              <p className="empty-products">
-                Loading our traditional collection...
-              </p>
-            ) : loadError ? (
-              <div className="empty-products">
-                <p>{loadError}</p>
-
-                <button
-                  className="primary-button"
-                  onClick={() => setRefreshKey((key) => key + 1)}
-                >
-                  Try Again
-                </button>
+                <input
+                  className="search-input"
+                  type="search"
+                  placeholder="Search our products..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
               </div>
-            ) : filteredProducts.length > 0 ? (
-              filteredProducts.map((product) => {
-                const sizes = product.sizes || [];
-                const selectedIndex =
-                  selectedSizes[product.id] || 0;
 
-                const selectedSize =
-                  sizes[selectedIndex] || sizes[0];
+              <div className="product-grid">
+                {loading ? (
+                  <p className="empty-products">
+                    Loading our traditional collection...
+                  </p>
+                ) : loadError ? (
+                  <div className="empty-products">
+                    <p>{loadError}</p>
 
-                return (
-                  <article className="product-card" key={product.id}>
-                    <div className="product-image">
-                      {product.image ? (
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                        />
-                      ) : (
-                        <span>{product.emoji || "🥨"}</span>
-                      )}
-                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() => setRefreshKey((key) => key + 1)}
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                ) : filteredProducts.length > 0 ? (
+                  filteredProducts.map((product) => {
+                    const sizes = product.sizes || [];
+                    const selectedIndex =
+                      selectedSizes[product.id] || 0;
 
-                    <div className="product-info">
-                      <span className="product-category">
-                        {product.category}
-                      </span>
+                    const selectedSize =
+                      sizes[selectedIndex] || sizes[0];
 
-                      <h3>{product.name}</h3>
+                    return (
+                      <article className="product-card" key={product.id}>
+                        <div className="product-image">
+                          {product.image ? (
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                            />
+                          ) : (
+                            <span>{product.emoji || "🥨"}</span>
+                          )}
+                        </div>
 
-                      <p className="product-telugu">
-                        {product.telugu}
-                      </p>
+                        <div className="product-info">
+                          <span className="product-category">
+                            {product.category}
+                          </span>
 
-                      <p>{product.description}</p>
+                          <h3>{product.name}</h3>
 
-                      {sizes.length > 0 ? (
-                        <>
-                          <label className="size-selector">
-                            Choose pack size
+                          <p className="product-telugu">
+                            {product.telugu}
+                          </p>
 
-                            <select
-                              value={selectedSize?.label || ""}
-                              onChange={(e) => {
-                                const index = sizes.findIndex(
-                                  (size) =>
-                                    size.label === e.target.value
-                                );
+                          <p>{product.description}</p>
 
-                                setSelectedSizes((current) => ({
-                                  ...current,
-                                  [product.id]: index,
-                                }));
-                              }}
-                            >
-                              {sizes.map((size, index) => (
-                                <option
-                                  value={size.label}
-                                  key={index}
+                          {sizes.length > 0 ? (
+                            <>
+                              <label className="size-selector">
+                                Choose pack size
+
+                                <select
+                                  value={selectedSize?.label || ""}
+                                  onChange={(e) => {
+                                    const index = sizes.findIndex(
+                                      (size) =>
+                                        size.label === e.target.value
+                                    );
+
+                                    setSelectedSizes((current) => ({
+                                      ...current,
+                                      [product.id]: index,
+                                    }));
+                                  }}
                                 >
-                                  {size.label} — ₹{size.price}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
+                                  {sizes.map((size, index) => (
+                                    <option
+                                      value={size.label}
+                                      key={index}
+                                    >
+                                      {size.label} — ₹{size.price}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
 
-                          <div className="product-bottom">
-                            <strong>₹{selectedSize?.price}</strong>
+                              <div className="product-bottom">
+                                <strong>₹{selectedSize?.price}</strong>
 
-                            <button onClick={() => addToCart(product)}>
-                              Add to Cart +
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <p className="out-of-stock">
-                          Pack sizes not available
-                        </p>
-                      )}
-                    </div>
-                  </article>
-                );
-              })
-            ) : (
-              <p className="empty-products">
-                {products.length === 0
-                  ? "Our collection is being prepared. Please check back soon."
-                  : "No products found. Try another search."}
-              </p>
-            )}
-          </div>
-        </section>
+                                <button onClick={() => addToCart(product)}>
+                                  Add to Cart +
+                                </button>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="out-of-stock">
+                              Pack sizes not available
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  <p className="empty-products">
+                    {products.length === 0
+                      ? "Our collection is being prepared. Please check back soon."
+                      : "No products found. Try another search."}
+                  </p>
+                )}
+              </div>
+            </section>
+          </>
+        )}
 
-        {/* CART AND CHECKOUT */}
-        <section className="cart-section" id="cart">
-          <div className="section-heading">
-            <span className="eyebrow">YOUR SHOPPING BAG</span>
+        {/* SEPARATE CART PAGE */}
+        {view === "cart" && (
+          <Cart
+            cart={cart}
+            cartTotal={cartTotal}
+            removeFromCart={removeFromCart}
+            updateQuantity={updateQuantity}
+            onCheckout={() => {
+              setOrderMessage("");
+              setView("checkout");
+            }}
+            onContinueShopping={() => setView("shop")}
+          />
+        )}
 
-            <h2>
-              Your <span>Cart</span>
-            </h2>
-          </div>
+        {/* DELIVERY CHECKOUT PAGE */}
+        {view === "checkout" && (
+          <section
+            className="cart-section"
+            style={{
+              maxWidth: "800px",
+              margin: "40px auto",
+              padding: "20px",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setView("cart")}
+              style={{
+                marginBottom: "20px",
+                padding: "10px 16px",
+                cursor: "pointer",
+              }}
+            >
+              ← Back to Cart
+            </button>
 
-          {message && (
-            <p className="cart-message">{message}</p>
-          )}
+            <div className="section-heading">
+              <span className="eyebrow">ALMOST THERE</span>
 
-          {cart.length === 0 ? (
-            <p className="empty-cart">
-              Your cart is empty. Explore our collection and add
-              something delicious!
-            </p>
-          ) : (
+              <h2>
+                Delivery <span>Checkout</span>
+              </h2>
+
+              <p>Please enter your delivery details below.</p>
+            </div>
+
             <div className="cart-content">
               {cart.map((item) => (
                 <div className="cart-item" key={item.cartId}>
@@ -551,22 +622,14 @@ function App() {
 
                   <div>
                     <strong>{item.name}</strong>
-
                     <small>
                       {item.size} · Quantity: {item.quantity}
                     </small>
                   </div>
 
                   <strong>
-                    ₹{item.price * item.quantity}
+                    ₹{(item.price * item.quantity).toFixed(2)}
                   </strong>
-
-                  <button
-                    type="button"
-                    onClick={() => removeFromCart(item.cartId)}
-                  >
-                    Remove
-                  </button>
                 </div>
               ))}
 
@@ -575,200 +638,183 @@ function App() {
                   Total: ₹{cartTotal.toFixed(2)}
                 </strong>
               </div>
+            </div>
 
-              {/* DELIVERY DETAILS FORM */}
-              <div
-                style={{
-                  marginTop: "30px",
-                  padding: "24px",
-                  background: "#fffaf2",
-                  borderRadius: "12px",
-                  border: "1px solid #eadbc5",
-                }}
-              >
-                <h3 style={{ marginTop: 0 }}>
-                  Delivery Details
-                </h3>
+            <div
+              style={{
+                marginTop: "30px",
+                padding: "24px",
+                background: "#fffaf2",
+                borderRadius: "12px",
+                border: "1px solid #eadbc5",
+              }}
+            >
+              <h3 style={{ marginTop: 0 }}>Delivery Details</h3>
 
-                <p>
-                  Please enter your details so we know where to
-                  deliver your order.
-                </p>
-
-                {orderMessage && (
-                  <p
-                    role="status"
-                    style={{
-                      padding: "12px",
-                      background: "#f1eadb",
-                      borderRadius: "8px",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {orderMessage}
-                  </p>
-                )}
-
-                <form
-                  onSubmit={placeOrder}
+              {orderMessage && (
+                <p
+                  role="status"
                   style={{
-                    display: "grid",
-                    gap: "14px",
+                    padding: "12px",
+                    background: "#f1eadb",
+                    borderRadius: "8px",
+                    lineHeight: 1.6,
                   }}
                 >
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    Full name *
-                    <input
-                      type="text"
-                      value={deliveryForm.customer_name}
-                      onChange={(e) =>
-                        updateDeliveryForm(
-                          "customer_name",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Enter your full name"
-                      autoComplete="name"
-                      required
-                      maxLength={100}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                  {orderMessage}
+                </p>
+              )}
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    Mobile number *
-                    <input
-                      type="tel"
-                      value={deliveryForm.phone}
-                      onChange={(e) =>
-                        updateDeliveryForm("phone", e.target.value)
-                      }
-                      placeholder="Enter your mobile number"
-                      autoComplete="tel"
-                      required
-                      maxLength={20}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+              <form
+                onSubmit={placeOrder}
+                style={{
+                  display: "grid",
+                  gap: "14px",
+                }}
+              >
+                <label style={{ display: "grid", gap: "6px" }}>
+                  Full name *
+                  <input
+                    type="text"
+                    value={deliveryForm.customer_name}
+                    onChange={(e) =>
+                      updateDeliveryForm("customer_name", e.target.value)
+                    }
+                    placeholder="Enter your full name"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    Email address (optional)
-                    <input
-                      type="email"
-                      value={deliveryForm.email}
-                      onChange={(e) =>
-                        updateDeliveryForm("email", e.target.value)
-                      }
-                      placeholder="Enter your email"
-                      autoComplete="email"
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  Mobile number *
+                  <input
+                    type="tel"
+                    value={deliveryForm.phone}
+                    onChange={(e) =>
+                      updateDeliveryForm("phone", e.target.value)
+                    }
+                    placeholder="Enter your mobile number"
+                    autoComplete="tel"
+                    required
+                    maxLength={20}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    House number and street address *
-                    <textarea
-                      rows="3"
-                      value={deliveryForm.address}
-                      onChange={(e) =>
-                        updateDeliveryForm("address", e.target.value)
-                      }
-                      placeholder="House number, street, area"
-                      autoComplete="street-address"
-                      required
-                      maxLength={500}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  Email address (optional)
+                  <input
+                    type="email"
+                    value={deliveryForm.email}
+                    onChange={(e) =>
+                      updateDeliveryForm("email", e.target.value)
+                    }
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    City / Town *
-                    <input
-                      type="text"
-                      value={deliveryForm.city}
-                      onChange={(e) =>
-                        updateDeliveryForm("city", e.target.value)
-                      }
-                      placeholder="Enter city or town"
-                      autoComplete="address-level2"
-                      required
-                      maxLength={100}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  House number and street address *
+                  <textarea
+                    rows="3"
+                    value={deliveryForm.address}
+                    onChange={(e) =>
+                      updateDeliveryForm("address", e.target.value)
+                    }
+                    placeholder="House number, street, area"
+                    autoComplete="street-address"
+                    required
+                    maxLength={500}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    State *
-                    <input
-                      type="text"
-                      value={deliveryForm.state}
-                      onChange={(e) =>
-                        updateDeliveryForm("state", e.target.value)
-                      }
-                      placeholder="Enter state"
-                      autoComplete="address-level1"
-                      required
-                      maxLength={100}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  City / Town *
+                  <input
+                    type="text"
+                    value={deliveryForm.city}
+                    onChange={(e) =>
+                      updateDeliveryForm("city", e.target.value)
+                    }
+                    placeholder="Enter city or town"
+                    autoComplete="address-level2"
+                    required
+                    maxLength={100}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    PIN code *
-                    <input
-                      type="text"
-                      value={deliveryForm.postal_code}
-                      onChange={(e) =>
-                        updateDeliveryForm(
-                          "postal_code",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Enter PIN code"
-                      autoComplete="postal-code"
-                      required
-                      maxLength={15}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  State *
+                  <input
+                    type="text"
+                    value={deliveryForm.state}
+                    onChange={(e) =>
+                      updateDeliveryForm("state", e.target.value)
+                    }
+                    placeholder="Enter state"
+                    autoComplete="address-level1"
+                    required
+                    maxLength={100}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <label style={{ display: "grid", gap: "6px" }}>
-                    Delivery instructions (optional)
-                    <textarea
-                      rows="2"
-                      value={deliveryForm.delivery_notes}
-                      onChange={(e) =>
-                        updateDeliveryForm(
-                          "delivery_notes",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Any directions for delivery?"
-                      maxLength={500}
-                      style={{ padding: "12px", width: "100%" }}
-                    />
-                  </label>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  PIN code *
+                  <input
+                    type="text"
+                    value={deliveryForm.postal_code}
+                    onChange={(e) =>
+                      updateDeliveryForm("postal_code", e.target.value)
+                    }
+                    placeholder="Enter PIN code"
+                    autoComplete="postal-code"
+                    required
+                    maxLength={15}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
 
-                  <button
-                    type="submit"
-                    disabled={placingOrder}
-                    style={{
-                      padding: "15px",
-                      border: "none",
-                      borderRadius: "8px",
-                      cursor: placingOrder ? "wait" : "pointer",
-                      opacity: placingOrder ? 0.7 : 1,
-                    }}
-                  >
-                    {placingOrder
-                      ? "Submitting your order..."
-                      : "Place Order"}
-                  </button>
-                </form>
-              </div>
+                <label style={{ display: "grid", gap: "6px" }}>
+                  Delivery instructions (optional)
+                  <textarea
+                    rows="2"
+                    value={deliveryForm.delivery_notes}
+                    onChange={(e) =>
+                      updateDeliveryForm("delivery_notes", e.target.value)
+                    }
+                    placeholder="Any directions for delivery?"
+                    maxLength={500}
+                    style={{ padding: "12px", width: "100%" }}
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={placingOrder || cart.length === 0}
+                  style={{
+                    padding: "15px",
+                    border: "none",
+                    borderRadius: "8px",
+                    cursor: placingOrder ? "wait" : "pointer",
+                    opacity: placingOrder ? 0.7 : 1,
+                  }}
+                >
+                  {placingOrder
+                    ? "Submitting your order..."
+                    : "Place Order"}
+                </button>
+              </form>
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </main>
 
       {/* FOOTER */}
@@ -795,5 +841,6 @@ function App() {
 }
 
 export default App;
+
 
 
