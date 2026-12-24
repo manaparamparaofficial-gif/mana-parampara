@@ -582,7 +582,7 @@ function App() {
           <section
             className="cart-section"
             style={{
-              maxWidth: "800px",
+              maxWidth: "900px",
               margin: "40px auto",
               padding: "20px",
             }}
@@ -609,40 +609,117 @@ function App() {
               <p>Please enter your delivery details below.</p>
             </div>
 
-            <div className="cart-content">
-              {cart.map((item) => (
-                <div className="cart-item" key={item.cartId}>
-                  <span>
-                    {item.image ? (
-                      <img src={item.image} alt="" />
-                    ) : (
-                      item.emoji
-                    )}
-                  </span>
+            {/* AMAZON-STYLE SMALL PRODUCT SUMMARY */}
+            <div
+              style={{
+                background: "#fff",
+                border: "1px solid #eadbc5",
+                borderRadius: "10px",
+                padding: "20px",
+                marginTop: "20px",
+              }}
+            >
+              <h3 style={{ marginTop: 0, marginBottom: "18px" }}>
+                Order Summary
+              </h3>
 
-                  <div>
-                    <strong>{item.name}</strong>
-                    <small>
-                      {item.size} · Quantity: {item.quantity}
-                    </small>
+              {cart.map((item) => (
+                <div
+                  key={item.cartId}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "16px",
+                    padding: "15px 0",
+                    borderTop: "1px solid #eee5da",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "75px",
+                      height: "75px",
+                      minWidth: "75px",
+                      background: "#faf7f2",
+                      borderRadius: "8px",
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                          display: "block",
+                        }}
+                      />
+                    ) : (
+                      <span style={{ fontSize: "32px" }}>
+                        {item.emoji || "🥨"}
+                      </span>
+                    )}
                   </div>
 
-                  <strong>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <strong style={{ fontSize: "16px" }}>
+                      {item.name}
+                    </strong>
+
+                    <p
+                      style={{
+                        margin: "5px 0",
+                        color: "#777",
+                        fontSize: "13px",
+                      }}
+                    >
+                      Pack size: {item.size}
+                    </p>
+
+                    <p
+                      style={{
+                        margin: 0,
+                        color: "#777",
+                        fontSize: "13px",
+                      }}
+                    >
+                      Quantity: {item.quantity}
+                    </p>
+                  </div>
+
+                  <strong
+                    style={{
+                      whiteSpace: "nowrap",
+                      fontSize: "15px",
+                    }}
+                  >
                     ₹{(item.price * item.quantity).toFixed(2)}
                   </strong>
                 </div>
               ))}
 
-              <div className="cart-total">
-                <strong>
-                  Total: ₹{cartTotal.toFixed(2)}
-                </strong>
+              <div
+                style={{
+                  borderTop: "1px solid #eadbc5",
+                  paddingTop: "16px",
+                  marginTop: "8px",
+                  textAlign: "right",
+                  fontSize: "18px",
+                  fontWeight: "bold",
+                }}
+              >
+                Total: ₹{cartTotal.toFixed(2)}
               </div>
             </div>
 
+            {/* DELIVERY DETAILS FORM */}
             <div
               style={{
-                marginTop: "30px",
+                marginTop: "25px",
                 padding: "24px",
                 background: "#fffaf2",
                 borderRadius: "12px",
@@ -841,6 +918,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
